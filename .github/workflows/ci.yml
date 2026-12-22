@@ -96,7 +96,7 @@ jobs:
                   actions = [actions] if isinstance(actions, str) else actions
                   if any(action.startswith(("iam:", "sts:")) for action in actions):
                       raise SystemExit(f"Boundary must not manage IAM/STS: {path}")
-                  if statement.get("Resource") == "*" and actions != ["rekognition:DetectFaces"]:
+                  if statement.get("Resource") == "*" and actions not in (["rekognition:DetectFaces"], ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]):  # neither API supports resource ARNs
                       raise SystemExit(f"Unexpected unscoped resource in {path}: {actions}")
               kms = next(s for s in statements if s["Sid"] == "KmsRuntimeAccessViaS3AndSqs")
               if kms["Condition"]["ForAnyValue:StringEquals"]["kms:ResourceAliases"] != expected_alias:

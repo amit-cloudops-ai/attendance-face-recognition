@@ -1,4 +1,5 @@
 """S3-triggered face recognition worker with retry-safe result handling."""
+import json
 import logging
 import os
 import re
@@ -87,6 +88,9 @@ def _finish(s3, bucket: str, key: str, results, request_id: str, code: str,
     # the idempotent DeleteObject operation.
     _update_result(results, request_id, code, message, **fields)
     s3.delete_object(Bucket=bucket, Key=key)
+    # Sprint observability: one structured line per scan outcome for Log Insights
+    # (no image, name or face data is logged).
+    LOGGER.info(json.dumps({"event": "recognition_outcome", "code": code}))
 
 
 def _process_record(record: dict) -> None:

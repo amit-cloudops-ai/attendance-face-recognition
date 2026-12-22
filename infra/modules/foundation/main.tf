@@ -199,10 +199,11 @@ resource "aws_sns_topic_subscription" "email" {
 }
 
 resource "aws_lambda_layer_version" "common" {
-  layer_name          = "attendance-${var.env}-common"
-  filename            = data.archive_file.common_layer.output_path
-  source_code_hash    = data.archive_file.common_layer.output_base64sha256
-  compatible_runtimes = ["python3.12"]
-  description         = "Shared timezone, configuration, response and attendance helpers."
+  layer_name               = "attendance-${var.env}-common"
+  filename                 = data.archive_file.common_layer.output_path
+  source_code_hash         = data.archive_file.common_layer.output_base64sha256
+  compatible_runtimes      = ["python3.12"]
+  compatible_architectures = ["arm64"]
+  description              = "Shared timezone, configuration, response and attendance helpers."
 }
 

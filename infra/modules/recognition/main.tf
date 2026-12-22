@@ -1,3 +1,8 @@
+locals {
+  # AWS-published Powertools layer; bundles aws_xray_sdk used by attendance_common to patch boto3.
+  xray_sdk_layer_arn = "arn:aws:lambda:us-east-1:017000801446:layer:AWSLambdaPowertoolsPythonV3-python312-arm64:30"
+}
+
 data "aws_iam_policy_document" "lambda_assume_role" {
   statement {
     effect  = "Allow"
@@ -358,6 +363,13 @@ resource "aws_iam_role_policy" "lambda" {
     Version = "2012-10-17"
     Statement = concat(local.lambda_permissions[each.key], lookup(local.lambda_kms_permissions, each.key, []), [
       {
+        # X-Ray trace writes do not support resource-level permissions.
+        Sid      = "WriteXRayTraces"
+        Effect   = "Allow"
+        Action   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
+        Resource = ["*"]
+      },
+      {
         Effect   = "Allow"
         Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = ["${aws_cloudwatch_log_group.lambda[each.key].arn}:*"]
@@ -369,9 +381,11 @@ resource "aws_iam_role_policy" "lambda" {
 resource "aws_lambda_function" "lambda" {
   for_each = local.function_specs
 
-  function_name    = "attendance-${var.env}-${replace(each.key, "_", "-")}"
-  role             = aws_iam_role.lambda[each.key].arn
-  runtime          = "python3.12"
+  function_name = "attendance-${var.env}-${replace(each.key, "_", "-")}"
+  role          = aws_iam_role.lambda[each.key].arn
+  runtime       = "python3.12"
+  # Sprint cost optimisation: Graviton is ~20% cheaper per GB-second than x86_64.
+  architectures    = ["arm64"]
   handler          = "handler.lambda_handler"
   filename         = data.archive_file.lambda[each.key].output_path
   source_code_hash = data.archive_file.lambda[each.key].output_base64sha256
@@ -380,7 +394,12 @@ resource "aws_lambda_function" "lambda" {
   publish          = true
 
   reserved_concurrent_executions = each.value.reserved_concurrent_executions
-  layers                         = [var.layer_arn]
+  layers                         = [var.layer_arn, local.xray_sdk_layer_arn]
+
+  # Sprint: X-Ray active tracing (service map + end-to-end latency).
+  tracing_config {
+    mode = "Active"
+  }
 
   environment {
     variables = local.lambda_environment
