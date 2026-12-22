@@ -1,5 +1,7 @@
 # Face-Recognition Attendance System
 
+[![CI](https://github.com/amit-cloudops-ai/attendance-face-recognition/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/amit-cloudops-ai/attendance-face-recognition/actions/workflows/ci.yml)
+
 <p align="center">
   <strong>AWS serverless attendance platform with face recognition, employee administration and workforce reporting.</strong>
 </p>
@@ -27,7 +29,7 @@ The repository contains the application, infrastructure-as-code, automated tests
 | Admin sign-in | [Open sign-in](https://d2l1fs6zsfo1ga.cloudfront.net/signin/?returnTo=%2Fadmin%2F) | Administrator authentication |
 | Admin dashboard | [Open dashboard](https://d2l1fs6zsfo1ga.cloudfront.net/admin/) | Employee, attendance, settings and reporting operations |
 
-The application is deployed behind CloudFront in AWS region `us-east-1`. Runtime configuration is environment-specific and must not be committed as a secret or copied from production into development.
+The application is deployed behind CloudFront in AWS region `us-east-1` — AWS (us-east-1). Runtime configuration is environment-specific and must not be committed as a secret or copied from production into development.
 
 ## Product capabilities
 
@@ -211,3 +213,7 @@ These are system design and implementation requirements; live enforcement eviden
 ## License
 
 This repository is distributed under the [MIT License](LICENSE).
+
+## Production hardening sprint
+
+Hardened for production in the [production-hardening sprint](https://github.com/amit-cloudops-ai/production-hardening-sprint): X-Ray tracing on every Lambda, least-privilege IAM (before/after in [`docs/iam/attendance.md`](https://github.com/amit-cloudops-ai/production-hardening-sprint/blob/main/docs/iam/attendance.md)), alarms on error rate > 5 % and P95 > 3 s feeding SNS email, a unified CloudWatch dashboard, a cost optimisation and an Artillery load test. Runbook: [`docs/runbooks/attendance.md`](https://github.com/amit-cloudops-ai/production-hardening-sprint/blob/main/docs/runbooks/attendance.md).

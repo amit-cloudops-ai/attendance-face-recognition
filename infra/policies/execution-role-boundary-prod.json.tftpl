@@ -172,6 +172,15 @@
         "logs:PutLogEvents"
       ],
       "Resource": "arn:aws:logs:us-east-1:${account_id}:log-group:/aws/lambda/attendance-prod-*:*"
+    },
+    {
+      "Sid": "XRayTraceWrites",
+      "Effect": "Allow",
+      "Action": [
+        "xray:PutTraceSegments",
+        "xray:PutTelemetryRecords"
+      ],
+      "Resource": "*"
     }
   ]
 }
